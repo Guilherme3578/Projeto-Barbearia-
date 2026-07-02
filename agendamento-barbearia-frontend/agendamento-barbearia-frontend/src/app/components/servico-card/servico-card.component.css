@@ -1,0 +1,88 @@
+.card {
+  flex: 0 0 auto;
+  width: 150px;
+  scroll-snap-align: start;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  text-align: left;
+  padding: 0;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent-brass);
+  outline-offset: 2px;
+}
+
+.card-selecionado {
+  border-color: var(--accent-brass);
+  box-shadow: 0 0 0 1px var(--accent-brass);
+}
+
+.foto {
+  height: 90px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--bg-elevated-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.foto-vazia {
+  font-size: 1.4rem;
+  color: var(--accent-brass-dim);
+}
+
+.check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-brass);
+  color: #1c1712;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.info {
+  padding: 8px 10px 10px;
+}
+
+.nome {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+}
+
+.preco {
+  font-size: 0.75rem;
+  color: var(--accent-brass);
+}
+
+.duracao {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}

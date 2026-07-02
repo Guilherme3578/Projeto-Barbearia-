@@ -1,0 +1,205 @@
+<div class="tela">
+  <div class="frame">
+
+    <header class="cabecalho">
+      <div class="marca">
+        @if (barbearia?.logoUrl) {
+          <img [src]="barbearia?.logoUrl" alt="" class="logo" />
+        } @else {
+          <div class="logo logo-vazio">✂</div>
+        }
+        <div class="marca-texto">
+          <span class="nome-barbearia">{{ barbearia?.nome || 'Carregando...' }}</span>
+          <span class="status">Agendamento online</span>
+        </div>
+      </div>
+      <div class="fita-navalha"></div>
+    </header>
+
+    <main class="conversa">
+
+      @if (mostrandoDigitacao) {
+        <app-chat-bubble [digitando]="true"></app-chat-bubble>
+      } @else {
+
+        <app-chat-bubble
+          [texto]="barbearia?.mensagemSaudacao || 'Olá! Sou a assistente virtual e cuido do seu agendamento. Vamos começar?'">
+        </app-chat-bubble>
+
+        @if (chat.etapaAtual() === 'SAUDACAO') {
+          <app-chat-bubble texto="Qual é o seu nome? Escreva seu nome e sobrenome, por favor."></app-chat-bubble>
+        }
+
+        @if (chat.dados().nome) {
+          <app-chat-bubble [texto]="chat.dados().nome" origem="usuario"></app-chat-bubble>
+          <app-chat-bubble [texto]="'Prazer, ' + chat.dados().nome + '! Vamos continuar.'"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() === 'NOTIFICACAO' || chat.dados().nome && chat.etapaAtual() !== 'SAUDACAO' && chat.etapaAtual() !== 'NOME') {
+          <app-chat-bubble texto="Para lembrarmos você do seu agendamento, ative as notificações:"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() !== 'SAUDACAO' && chat.etapaAtual() !== 'NOME' && chat.etapaAtual() !== 'NOTIFICACAO') {
+          <app-chat-bubble
+            [texto]="chat.dados().aceitaNotificacao ? 'Ativar notificações' : 'Pular'"
+            origem="usuario">
+          </app-chat-bubble>
+          <app-chat-bubble texto="Por qual serviço você está procurando?"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() === 'SERVICO' || chat.etapaAtual() === 'PROFISSIONAL' || chat.etapaAtual() === 'DATA' || chat.etapaAtual() === 'HORARIO' || chat.etapaAtual() === 'CONFIRMACAO' || chat.etapaAtual() === 'FINALIZADO') {
+          <div class="carrossel-wrapper">
+            <div class="carrossel">
+              @for (servico of servicos; track servico.id) {
+                <app-servico-card
+                  [servico]="servico"
+                  [selecionado]="servicoEstaSelecionado(servico)"
+                  (selecionar)="chat.alternarServico($event)">
+                </app-servico-card>
+              }
+            </div>
+          </div>
+
+          @if (chat.etapaAtual() === 'SERVICO') {
+            <button
+              class="botao-primario botao-flutuante"
+              [disabled]="chat.dados().servicosSelecionados.length === 0"
+              (click)="chat.confirmarServicos()">
+              Confirmar serviços ({{ chat.dados().servicosSelecionados.length }})
+            </button>
+          }
+        }
+
+        @if (chat.etapaAtual() === 'PROFISSIONAL' || chat.etapaAtual() === 'DATA' || chat.etapaAtual() === 'HORARIO' || chat.etapaAtual() === 'CONFIRMACAO' || chat.etapaAtual() === 'FINALIZADO') {
+          <app-chat-bubble
+            [texto]="chat.dados().servicosSelecionados.length + ' serviço(s) selecionado(s)'"
+            origem="usuario">
+          </app-chat-bubble>
+          <app-chat-bubble texto="Com qual profissional você prefere ser atendido?"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() === 'PROFISSIONAL') {
+          <div class="lista-profissionais">
+            @for (prof of profissionais; track prof.id) {
+              <button class="chip-profissional" (click)="chat.definirProfissional(prof)">
+                {{ prof.nome }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (chat.etapaAtual() === 'DATA' || chat.etapaAtual() === 'HORARIO' || chat.etapaAtual() === 'CONFIRMACAO' || chat.etapaAtual() === 'FINALIZADO') {
+          <app-chat-bubble
+            [texto]="chat.dados().profissionalSelecionado?.nome || ''"
+            origem="usuario">
+          </app-chat-bubble>
+          <app-chat-bubble texto="Para qual dia você quer agendar?"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() === 'DATA') {
+          <div class="lista-profissionais">
+            @for (dia of diasDisponiveis; track dia.iso) {
+              <button class="chip-profissional" (click)="onSelecionarData(dia)">
+                {{ dia.label }}
+              </button>
+            }
+          </div>
+        }
+
+        @if (chat.etapaAtual() === 'HORARIO' || chat.etapaAtual() === 'CONFIRMACAO' || chat.etapaAtual() === 'FINALIZADO') {
+          <app-chat-bubble
+            [texto]="chat.dados().dataSelecionada || ''"
+            origem="usuario">
+          </app-chat-bubble>
+          <app-chat-bubble texto="Qual horário fica melhor pra você?"></app-chat-bubble>
+        }
+
+        @if (chat.etapaAtual() === 'HORARIO') {
+          @if (carregandoHorarios) {
+            <app-chat-bubble texto="Buscando horários..."></app-chat-bubble>
+          } @else if (horarios.length === 0) {
+            <app-chat-bubble texto="Não há horários disponíveis nesse dia. Escolha outra data acima."></app-chat-bubble>
+          } @else {
+            <div class="lista-profissionais">
+              @for (horario of horarios; track horario.id) {
+                <button class="chip-profissional" (click)="onSelecionarHorario(horario)">
+                  {{ formatarHora(horario.horaInicio) }}
+                </button>
+              }
+            </div>
+          }
+        }
+
+        @if (chat.etapaAtual() === 'CONFIRMACAO' || chat.etapaAtual() === 'FINALIZADO') {
+          <app-chat-bubble
+            [texto]="formatarHora(chat.dados().horarioSelecionado?.horaInicio || '')"
+            origem="usuario">
+          </app-chat-bubble>
+
+          <app-chat-bubble texto="Perfeito! Aqui está o resumo do seu agendamento:"></app-chat-bubble>
+
+          <div class="resumo">
+            <div class="resumo-linha" *ngFor="let s of chat.dados().servicosSelecionados">
+              <span>{{ s.nome }}</span>
+              <span class="mono">R$ {{ s.preco.toFixed(2) }}</span>
+            </div>
+            <div class="resumo-linha">
+              <span>Profissional</span>
+              <span class="mono">{{ chat.dados().profissionalSelecionado?.nome }}</span>
+            </div>
+            <div class="resumo-linha">
+              <span>Data e hora</span>
+              <span class="mono">{{ chat.dados().dataSelecionada }} às {{ formatarHora(chat.dados().horarioSelecionado?.horaInicio || '') }}</span>
+            </div>
+            <div class="resumo-divisor"></div>
+            <div class="resumo-linha resumo-total">
+              <span>Total ({{ chat.duracaoTotal() }}min)</span>
+              <span class="mono">R$ {{ totalFormatado() }}</span>
+            </div>
+          </div>
+        }
+
+        @if (chat.etapaAtual() === 'CONFIRMACAO') {
+          @if (erroAgendamento) {
+            <app-chat-bubble [texto]="erroAgendamento || ''"></app-chat-bubble>
+          }
+          <button
+            class="botao-primario botao-flutuante"
+            [disabled]="enviandoAgendamento"
+            (click)="confirmarAgendamento()">
+            {{ enviandoAgendamento ? 'Confirmando...' : 'Confirmar agendamento' }}
+          </button>
+        }
+
+        @if (chat.etapaAtual() === 'FINALIZADO') {
+          <app-chat-bubble texto="Agendamento confirmado! Vamos te esperar. Até breve!"></app-chat-bubble>
+        }
+
+      }
+
+    </main>
+
+    @if (chat.etapaAtual() === 'SAUDACAO' && !mostrandoDigitacao) {
+      <footer class="rodape">
+        <input
+          type="text"
+          class="campo-texto"
+          placeholder="Digite seu nome..."
+          [(ngModel)]="nomeDigitado"
+          (keyup.enter)="enviarNome()"
+        />
+        <button class="botao-enviar" (click)="enviarNome()" [disabled]="!nomeDigitado.trim()">
+          Enviar
+        </button>
+      </footer>
+    }
+
+    @if (chat.etapaAtual() === 'NOTIFICACAO') {
+      <footer class="rodape rodape-botoes">
+        <button class="botao-secundario" (click)="chat.definirNotificacao(false)">Pular</button>
+        <button class="botao-primario" (click)="chat.definirNotificacao(true)">Ativar notificações</button>
+      </footer>
+    }
+
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<button
+  type="button"
+  class="card"
+  [class.card-selecionado]="selecionado"
+  (click)="selecionar.emit(servico)"
+>
+  <div class="foto" [style.backgroundImage]="servico.fotoUrl ? 'url(' + servico.fotoUrl + ')' : 'none'">
+    @if (!servico.fotoUrl) {
+      <span class="foto-vazia">✂</span>
+    }
+    @if (selecionado) {
+      <span class="check">✓</span>
+    }
+  </div>
+  <div class="info">
+    <span class="nome">{{ servico.nome }}</span>
+    <div class="meta">
+      <span class="preco">R$ {{ servico.preco.toFixed(2) }}</span>
+      <span class="duracao">{{ servico.duracaoMinutos }}min</span>
+    </div>
+  </div>
+</button>

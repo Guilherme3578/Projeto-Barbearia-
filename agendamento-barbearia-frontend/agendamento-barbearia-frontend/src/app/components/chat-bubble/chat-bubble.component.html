@@ -1,0 +1,11 @@
+<div class="linha" [class.linha-usuario]="origem === 'usuario'">
+  <div class="bolha" [class.bolha-usuario]="origem === 'usuario'">
+    @if (digitando) {
+      <span class="pontos">
+        <span></span><span></span><span></span>
+      </span>
+    } @else {
+      {{ texto }}
+    }
+  </div>
+</div>

@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ---- Paleta: couro escuro + latão de navalha ---- */
+  --bg-base: #17140f;
+  --bg-elevated: #221d16;
+  --bg-elevated-2: #2b2419;
+  --accent-brass: #c79a4b;
+  --accent-brass-dim: #9c7a3c;
+  --accent-crimson: #7a2426;
+  --text-primary: #f4eee2;
+  --text-muted: #a89a85;
+  --border-hairline: #3a3227;
+
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Work Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --radius-bubble: 16px;
+  --radius-card: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(199, 154, 75, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(122, 36, 38, 0.08), transparent 45%);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-hairline);
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
